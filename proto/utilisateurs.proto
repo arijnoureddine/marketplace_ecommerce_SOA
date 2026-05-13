@@ -1,0 +1,58 @@
+// Contrat gRPC du Service Utilisateurs (Clients)
+// Ce fichier est partagé entre l'API Gateway (client) et le Service Utilisateurs (serveur).
+
+syntax = "proto3";
+
+// Package distinct pour éviter tout conflit de noms avec les autres services.
+package utilisateurs;
+
+// DÉFINITION DU SERVICE
+service UtilisateursService {
+
+  // Récupérer la liste de tous les utilisateurs
+  rpc ListerUtilisateurs (VideRequete) returns (ListeUtilisateursReponse);
+
+  // Récupérer un utilisateur par son ID (l'ID est une chaîne car RxDB génère des UUIDs)
+  rpc ObtenirUtilisateur (UtilisateurRequete) returns (Utilisateur);
+
+  // Créer un nouvel utilisateur (inscription)
+  rpc CreerUtilisateur (NouvelUtilisateurRequete) returns (Utilisateur);
+
+  // Supprimer un utilisateur par son ID
+  rpc SupprimerUtilisateur (UtilisateurRequete) returns (ReponseStatut);
+}
+
+// DÉFINITION DES MESSAGES
+
+// Requête vide
+message VideRequete {}
+
+// Requête pour identifier un utilisateur.
+// L'ID est de type "string" car RxDB (NoSQL) utilise des UUIDs (ex: "a1b2c3-...").
+message UtilisateurRequete {
+  string id = 1;
+}
+
+// Structure complète d'un utilisateur
+message Utilisateur {
+  string id    = 1; // UUID généré par RxDB
+  string nom   = 2; // Nom complet de l'utilisateur
+  string email = 3; // Adresse e-mail (doit être unique)
+}
+
+// Requête pour créer un utilisateur (sans ID, il sera généré par RxDB)
+message NouvelUtilisateurRequete {
+  string nom   = 1;
+  string email = 2;
+}
+
+// Réponse générique indiquant le succès ou l'échec d'une opération
+message ReponseStatut {
+  bool   succes  = 1; // true si l'opération a réussi
+  string message = 2; // Message descriptif (ex: "Utilisateur supprimé")
+}
+
+// Réponse contenant une liste d'utilisateurs
+message ListeUtilisateursReponse {
+  repeated Utilisateur utilisateurs = 1;
+}

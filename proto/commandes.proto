@@ -1,0 +1,54 @@
+// Contrat gRPC du Service Commandes
+// Ce fichier est partagé entre l'API Gateway (client) et le Service Commandes (serveur).
+
+syntax = "proto3";
+
+// Package distinct pour éviter tout conflit de noms.
+package commandes;
+
+// DÉFINITION DU SERVICE
+service CommandesService {
+
+  // Récupérer la liste de toutes les commandes
+  rpc ListerCommandes (VideRequete) returns (ListeCommandesReponse);
+
+  // Récupérer une commande spécifique par son ID
+  rpc ObtenirCommande (CommandeRequete) returns (Commande);
+
+  // Créer une nouvelle commande.
+  // C'est cette action qui déclenchera l'événement Kafka "COMMANDE_CREEE".
+  rpc CreerCommande (NouvelleCommandeRequete) returns (Commande);
+}
+
+// DÉFINITION DES MESSAGES
+
+// Requête vide
+message VideRequete {}
+
+// Requête pour identifier une commande par son ID
+message CommandeRequete {
+  int32 id = 1;
+}
+
+// Structure complète d'une commande
+message Commande {
+  int32  id             = 1; // Identifiant unique (généré par SQLite)
+  string utilisateur_id = 2; // ID (UUID) de l'utilisateur qui a passé la commande
+  int32  produit_id     = 3; // ID du produit commandé
+  int32  quantite       = 4; // Nombre d'unités commandées
+  string statut         = 5; // Statut de la commande (ex: "EN_ATTENTE", "VALIDEE")
+  string date_creation  = 6; // Horodatage de la création de la commande (ISO 8601)
+}
+
+// Requête pour créer une nouvelle commande
+// L'API Gateway envoie ces données au Service Commandes via gRPC.
+message NouvelleCommandeRequete {
+  string utilisateur_id = 1; // UUID de l'utilisateur (provient du Service Utilisateurs)
+  int32  produit_id     = 2; // ID du produit (provient du Service Catalogue)
+  int32  quantite       = 3; // Quantité souhaitée
+}
+
+// Réponse contenant une liste de commandes
+message ListeCommandesReponse {
+  repeated Commande commandes = 1;
+}

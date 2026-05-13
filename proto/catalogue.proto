@@ -1,0 +1,63 @@
+// Contrat gRPC du Service Catalogue (Produits)
+// Ce fichier est partagé entre l'API Gateway (client) et le Service Catalogue (serveur).
+
+syntax = "proto3";
+
+// Le nom du package permet d'éviter les conflits de noms entre les services.
+package catalogue;
+
+// DÉFINITION DU SERVICE
+// L'API Gateway appellera ces méthodes via un client gRPC.
+service CatalogueService {
+
+  // Récupérer la liste de tous les produits
+  rpc ListerProduits (VideRequete) returns (ListeProduitsReponse);
+
+  // Récupérer un seul produit par son ID
+  rpc ObtenirProduit (ProduitRequete) returns (Produit);
+
+  // Ajouter un nouveau produit
+  rpc AjouterProduit (NouveauProduitRequete) returns (Produit);
+
+  // Mettre à jour le stock d'un produit (appelé en interne par le consumer Kafka)
+  rpc MettreAJourStock (MiseAJourStockRequete) returns (Produit);
+}
+
+
+// DÉFINITION DES MESSAGES (structures de données)
+
+// Requête vide — utilisée pour les appels sans paramètres (ex: lister tous)
+message VideRequete {}
+
+// Requête pour identifier un produit par son ID
+message ProduitRequete {
+  int32 id = 1; // L'identifiant unique du produit
+}
+
+// Structure complète d'un produit (utilisée dans les réponses)
+message Produit {
+  int32  id          = 1; // Identifiant unique (généré par SQLite)
+  string nom         = 2; // Nom du produit
+  string description = 3; // Description détaillée
+  float  prix        = 4; // Prix unitaire
+  int32  stock       = 5; // Quantité disponible en stock
+}
+
+// Requête pour créer un nouveau produit (pas d'ID, il sera auto-généré)
+message NouveauProduitRequete {
+  string nom         = 1;
+  string description = 2;
+  float  prix        = 3;
+  int32  stock       = 4;
+}
+
+// Requête pour décrémenter le stock (envoyée suite à un événement Kafka)
+message MiseAJourStockRequete {
+  int32 produit_id = 1; // ID du produit à mettre à jour
+  int32 quantite   = 2; // Quantité à déduire du stock
+}
+
+// Réponse contenant une liste de produits
+message ListeProduitsReponse {
+  repeated Produit produits = 1; // "repeated" = tableau/liste en protobuf
+}
