@@ -1,0 +1,16 @@
+{
+  "name": "service-utilisateurs",
+  "version": "1.0.0",
+  "description": "Microservice Utilisateurs - serveur gRPC + RxDB NoSQL",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.10.0",
+    "@grpc/proto-loader": "^0.7.10",
+    "rxdb": "^15.0.0",
+    "rxjs": "^7.8.2",
+    "uuid": "^9.0.0"
+  }
+}
